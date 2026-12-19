@@ -1,32 +1,39 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Botany AI — Sarath's Prototype</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a7c59">
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#f7f5ee;color:#20301f}header{background:#4a7c59;color:#fff;padding:1rem;text-align:center}main{max-width:760px;margin:auto;padding:1rem}#chat{display:flex;flex-direction:column;gap:.6rem;min-height:50vh}.msg{padding:.8rem 1rem;border-radius:16px;max-width:85%}.user{background:#dcead9;align-self:flex-end}.bot{background:#fff;align-self:flex-start;border:1px solid #e2e6da}form{display:flex;gap:.5rem;margin-top:1rem}input{flex:1;padding:.8rem;border-radius:999px;border:1px solid #c9d2c2}button{padding:.8rem 1.2rem;border-radius:999px;border:0;background:#4a7c59;color:#fff}details{margin-top:1rem;background:#fff;padding:1rem;border-radius:12px}</style></head>
-<body><header><h1>🌿 Botany AI</h1><p>Sarath's prototype — palynology & botany study assistant</p></header><main>
-<div id="chat"><div class="msg bot">Hello! Ask me about Nyssaceae pollen, LM/SEM, herbarium work, or German botany words. Demo mode works without a key; add your own API key below for real AI answers.</div></div>
-<form id="f"><input id="q" placeholder="Ask about pollen…" autocomplete="off"><button>Send</button></form>
-<details><summary>Settings: your own API key (optional)</summary>
-<p>Key stays in your browser local storage. Never publish an app with your key inside it.</p>
-<input id="key" type="password" placeholder="OpenAI-compatible API key" style="width:100%">
-<input id="model" placeholder="Model e.g. gpt-4o-mini" style="width:100%;margin-top:.5rem">
-<button id="save" type="button">Save settings</button></details></main>
+<title>Botany AI Advanced — Sarath</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f5d3a"><link rel="icon" href="icon.svg">
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#eef3ea;color:#1d2b1d}header{background:linear-gradient(135deg,#2f5d3a,#4a7c59);color:#fff;padding:1.2rem;text-align:center}main{max-width:820px;margin:auto;padding:1rem}.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}.chip{background:#fff;border:1px solid #c9d2c2;border-radius:999px;padding:.45rem .8rem;cursor:pointer}#chat{display:flex;flex-direction:column;gap:.6rem;min-height:46vh}.msg{padding:.85rem 1rem;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.45}.user{background:#dcead9;align-self:flex-end}.bot{background:#fff;align-self:flex-start;border:1px solid #dde5d8}form{display:flex;gap:.5rem;margin-top:1rem}input{flex:1;padding:.85rem;border-radius:999px;border:1px solid #b9c7b2}button{padding:.85rem 1.1rem;border-radius:999px;border:0;background:#2f5d3a;color:#fff;cursor:pointer}details{background:#fff;padding:1rem;border-radius:12px;margin-top:1rem}details input{width:100%;box-sizing:border-box;margin:.3rem 0}</style></head>
+<body><header><h1>🌿 Botany AI Advanced</h1><p>Palynology · Nyssaceae · LM/SEM · Herbarium · Thesis · German botany</p></header><main>
+<div class="chips">
+<button class="chip">Explain Nyssaceae pollen</button><button class="chip">LM vs SEM for pollen</button><button class="chip">Help my thesis structure</button><button class="chip">German botany words</button><button class="chip">Fossil Mastixia pollen</button>
+</div>
+<div id="chat"><div class="msg bot">Hello Sarath! I am your advanced botany assistant prototype. Ask anything in botany. For full AI discussion, add your own API key in Settings below — demo mode gives limited offline answers.</div></div>
+<form id="f"><input id="q" placeholder="Discuss botany…" autocomplete="off"><button type="button" id="mic">🎤</button><button>Send</button></form>
+<details><summary>⚙️ Settings — your API key for advanced AI</summary>
+<p>Key is stored only in this browser. Get a key from your AI provider; usage is billed to you. Never publish your key in the app.</p>
+<input id="key" type="password" placeholder="API key">
+<input id="model" placeholder="Model (e.g. gpt-4o-mini)">
+<input id="endpoint" placeholder="Endpoint (default OpenAI chat completions)">
+<button id="save" type="button">Save</button> <button id="clear" type="button">Clear chat</button></details></main>
 <script>
-const chat=document.getElementById('chat');
-function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);d.scrollIntoView()}
-document.getElementById('key').value=localStorage.getItem('apiKey')||'';
-document.getElementById('model').value=localStorage.getItem('model')||'gpt-4o-mini';
-document.getElementById('save').onclick=()=>{localStorage.setItem('apiKey',key.value);localStorage.setItem('model',model.value);add('Settings saved.','bot')};
-function demo(q){q=q.toLowerCase();
- if(q.includes('nyssa'))return 'Nyssa pollen is typically tricolporate and reticulate to microreticulate — verify measurements against herbarium material and primary literature.';
- if(q.includes('sem'))return 'SEM (scanning electron microscopy) shows surface ornamentation in detail; LM is better for size, shape and aperture measurements.';
- if(q.includes('mastixia'))return 'Mastixia is a Nyssaceae genus from South/Southeast Asia; fossil Mastixia-type pollen is important in European palaeobotany.';
- if(q.includes('german')||q.includes('deutsch'))return 'German botany words: die Pflanze = plant, das Pollenkorn = pollen grain, das Mikroskop = microscope, die Blüte = flower.';
- return 'Demo answer: I can discuss Nyssaceae pollen, LM/SEM and herbarium methods. Add your own API key in Settings for full AI answers.'}
-document.getElementById('f').onsubmit=async e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;add(q,'user');document.getElementById('q').value='';
- const k=localStorage.getItem('apiKey');
- if(!k){add(demo(q),'bot');return}
- add('Thinking…','bot');
- try{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:localStorage.getItem('model')||'gpt-4o-mini',messages:[{role:'system',content:'You are a helpful botany and palynology study assistant. Be accurate, note uncertainty, do not invent measurements.'},{role:'user',content:q}]})});
- const j=await r.json();chat.lastChild.textContent=j.choices?.[0]?.message?.content||('Error: '+(j.error?.message||r.status));}
- catch(err){chat.lastChild.textContent='Network error: '+err.message}};
+const chat=document.getElementById('chat');let history=[];
+const SYSTEM=`You are Botany AI Advanced, an expert botany and palynology assistant for Sarath Valayam Kunnathu, MSc Botany student at University of Vienna. Thesis: pollen morphology of Nyssaceae (Camptotheca, Davidia, Diplopanax, Mastixia, Nyssa), LM/SEM, herbarium material (Vienna + NHM Vienna), fossil palynology, supervisor Friðgeir Grímsson. Discuss all botany: taxonomy, morphology, anatomy, physiology, ecology, evolution, palynology, microscopy, herbarium methods, thesis writing, statistics basics, and German botany vocabulary. Be accurate, structured, cite uncertainty, never invent measurements or references; suggest verifying against primary literature/herbarium specimens. Explain simply when asked, deeply when asked. English default; German practice on request.`;
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);d.scrollIntoView({behavior:'smooth'});return d}
+key.value=localStorage.getItem('apiKey')||'';model.value=localStorage.getItem('model')||'gpt-4o-mini';endpoint.value=localStorage.getItem('endpoint')||'https://api.openai.com/v1/chat/completions';
+save.onclick=()=>{localStorage.setItem('apiKey',key.value);localStorage.setItem('model',model.value);localStorage.setItem('endpoint',endpoint.value);add('Settings saved. Advanced AI ready if key is valid.','bot')};
+clear.onclick=()=>{history=[];chat.innerHTML='';add('Chat cleared. Ask me anything in botany.','bot')};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{q.value=b.textContent;f.requestSubmit()});
+mic.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Voice input not supported in this browser.','bot');return}const r=new R();r.lang='en-US';r.onresult=e=>q.value=e.results[0][0].transcript;r.start()};
+function demo(s){s=s.toLowerCase();
+ if(s.includes('nyssaceae')||s.includes('nyssa'))return 'Nyssaceae (Camptotheca, Davidia, Diplopanax, Mastixia, Nyssa): pollen typically tricolporate, spheroidal, reticulate/microreticulate — but genus/species differences need LM measurements + SEM ornamentation from herbarium specimens. Compare aperture, exine, muri/lumina, size P/E.';
+ if(s.includes('lm vs sem')||s.includes('sem'))return 'LM: size, shape, aperture, exine thickness, counts. SEM: surface ornamentation, muri, perforations, supratectal elements. Best thesis workflow: LM first for measurements, SEM for diagnostic surface traits, same taxa/specimens where possible.';
+ if(s.includes('thesis'))return 'Thesis structure: Introduction (Nyssaceae, fossil record, aims) → Material & Methods (herbarium, preparation, LM/SEM, terminology) → Results per genus → Comparison/discussion (diagnostic traits, Cornaceae, fossils) → Conclusions. Keep measurements in tables, plates with scale bars.';
+ if(s.includes('german')||s.includes('deutsch'))return 'die Pflanze=plant, die Blüte=flower, das Pollenkorn=pollen grain, der Pollen=pollen, das Herbarium=herbarium, das Mikroskop=microscope, die Art=species, die Gattung=genus, die Familie=family.';
+ if(s.includes('mastixia'))return 'Mastixia: extant in S/SE Asia; fossil Mastixia-type endocarps/pollen important in European Cenozoic palaeobotany. In Prague, ask Jiří about Pacltová collection material and fossil comparisons.';
+ return 'Demo mode (limited): add your API key in Settings for advanced discussion of all botany. Offline topics: Nyssaceae, LM vs SEM, thesis structure, German botany, Mastixia.'}
+f.onsubmit=async e=>{e.preventDefault();const text=q.value.trim();if(!text)return;q.value='';add(text,'user');history.push({role:'user',content:text});
+ const k=localStorage.getItem('apiKey');if(!k){const a=demo(text);add(a,'bot');history.push({role:'assistant',content:a});return}
+ const wait=add('Thinking…','bot');
+ try{const r=await fetch(localStorage.getItem('endpoint')||'https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:localStorage.getItem('model')||'gpt-4o-mini',messages:[{role:'system',content:SYSTEM},...history.slice(-20)]})});
+ const j=await r.json();const a=j.choices?.[0]?.message?.content||('Error: '+(j.error?.message||r.status));wait.textContent=a;history.push({role:'assistant',content:a});}
+ catch(err){wait.textContent='Network error: '+err.message}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

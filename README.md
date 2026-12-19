@@ -1,11 +1,5 @@
-# Botany AI Prototype
+# Botany AI Advanced
 
-Installable PWA prototype by Sarath Valayam Kunnathu. Demo mode answers basic Nyssaceae/LM/SEM questions offline. Optional: user adds their own OpenAI-compatible API key in Settings (stored only in browser local storage).
+Advanced botany/palynology assistant prototype by Sarath Valayam Kunnathu. Expert system prompt (Nyssaceae, LM/SEM, herbarium, fossil pollen, thesis, German botany), chat history, voice input, suggested questions, installable PWA. Full AI discussion requires user's own API key (stored only in browser). Demo mode gives limited offline answers.
 
-## Run
-Open index.html or serve folder. Install via Chrome menu > Install app.
-
-## Play Store path
-Needs Play Console developer account ($25), backend to protect API keys, privacy policy, signed Android bundle (e.g. Bubblewrap/TWA), screenshots and review. Never ship a personal API key inside the app.
-
-MIT License.
+Live: https://sarathvk59-afk.github.io/botany-ai/
