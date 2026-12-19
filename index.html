@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botany AI — Sarath's Prototype</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a7c59">
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f7f5ee;color:#20301f}header{background:#4a7c59;color:#fff;padding:1rem;text-align:center}main{max-width:760px;margin:auto;padding:1rem}#chat{display:flex;flex-direction:column;gap:.6rem;min-height:50vh}.msg{padding:.8rem 1rem;border-radius:16px;max-width:85%}.user{background:#dcead9;align-self:flex-end}.bot{background:#fff;align-self:flex-start;border:1px solid #e2e6da}form{display:flex;gap:.5rem;margin-top:1rem}input{flex:1;padding:.8rem;border-radius:999px;border:1px solid #c9d2c2}button{padding:.8rem 1.2rem;border-radius:999px;border:0;background:#4a7c59;color:#fff}details{margin-top:1rem;background:#fff;padding:1rem;border-radius:12px}</style></head>
+<body><header><h1>🌿 Botany AI</h1><p>Sarath's prototype — palynology & botany study assistant</p></header><main>
+<div id="chat"><div class="msg bot">Hello! Ask me about Nyssaceae pollen, LM/SEM, herbarium work, or German botany words. Demo mode works without a key; add your own API key below for real AI answers.</div></div>
+<form id="f"><input id="q" placeholder="Ask about pollen…" autocomplete="off"><button>Send</button></form>
+<details><summary>Settings: your own API key (optional)</summary>
+<p>Key stays in your browser local storage. Never publish an app with your key inside it.</p>
+<input id="key" type="password" placeholder="OpenAI-compatible API key" style="width:100%">
+<input id="model" placeholder="Model e.g. gpt-4o-mini" style="width:100%;margin-top:.5rem">
+<button id="save" type="button">Save settings</button></details></main>
+<script>
+const chat=document.getElementById('chat');
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);d.scrollIntoView()}
+document.getElementById('key').value=localStorage.getItem('apiKey')||'';
+document.getElementById('model').value=localStorage.getItem('model')||'gpt-4o-mini';
+document.getElementById('save').onclick=()=>{localStorage.setItem('apiKey',key.value);localStorage.setItem('model',model.value);add('Settings saved.','bot')};
+function demo(q){q=q.toLowerCase();
+ if(q.includes('nyssa'))return 'Nyssa pollen is typically tricolporate and reticulate to microreticulate — verify measurements against herbarium material and primary literature.';
+ if(q.includes('sem'))return 'SEM (scanning electron microscopy) shows surface ornamentation in detail; LM is better for size, shape and aperture measurements.';
+ if(q.includes('mastixia'))return 'Mastixia is a Nyssaceae genus from South/Southeast Asia; fossil Mastixia-type pollen is important in European palaeobotany.';
+ if(q.includes('german')||q.includes('deutsch'))return 'German botany words: die Pflanze = plant, das Pollenkorn = pollen grain, das Mikroskop = microscope, die Blüte = flower.';
+ return 'Demo answer: I can discuss Nyssaceae pollen, LM/SEM and herbarium methods. Add your own API key in Settings for full AI answers.'}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;add(q,'user');document.getElementById('q').value='';
+ const k=localStorage.getItem('apiKey');
+ if(!k){add(demo(q),'bot');return}
+ add('Thinking…','bot');
+ try{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:localStorage.getItem('model')||'gpt-4o-mini',messages:[{role:'system',content:'You are a helpful botany and palynology study assistant. Be accurate, note uncertainty, do not invent measurements.'},{role:'user',content:q}]})});
+ const j=await r.json();chat.lastChild.textContent=j.choices?.[0]?.message?.content||('Error: '+(j.error?.message||r.status));}
+ catch(err){chat.lastChild.textContent='Network error: '+err.message}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
